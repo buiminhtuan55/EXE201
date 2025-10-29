@@ -1,0 +1,3 @@
+pip install flask flask-cors google-genai
+pip install flask
+pip install flask-cors
