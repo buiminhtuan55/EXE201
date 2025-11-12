@@ -1,81 +1,505 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
-  <title>AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sero AI Assistant</title>
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      background-color: #1e1e1e;
-      color: #fff;
-      font-family: Arial, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 800px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
+      height: 85vh;
+      max-height: 700px;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+      padding: 25px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .chat-header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      display: flex;
       align-items: center;
       justify-content: center;
-      height: 100vh;
+      gap: 10px;
     }
-    #chat-box {
-      width: 60%;
-      height: 70%;
-      border: 1px solid #444;
-      border-radius: 8px;
-      padding: 10px;
-      overflow-y: auto;
-      background: #2b2b2b;
-    }
-    .user { color: #9cdcfe; margin: 5px 0; }
-    .bot { color: #dcdcaa; margin: 5px 0; }
-    #input-box {
-      margin-top: 10px;
+
+    .chat-header .status {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 5px;
       display: flex;
-      width: 60%;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
-    #prompt {
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #10B981;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    #chat-box {
       flex: 1;
-      padding: 8px;
-      border-radius: 5px;
-      border: none;
-      outline: none;
+      padding: 25px;
+      overflow-y: auto;
+      background: linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 100%);
     }
-    button {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 5px;
+
+    #chat-box::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #chat-box::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    #chat-box::-webkit-scrollbar-thumb {
+      background: #A78BFA;
+      border-radius: 10px;
+    }
+
+    #chat-box::-webkit-scrollbar-thumb:hover {
+      background: #8B5CF6;
+    }
+
+    .message {
+      margin-bottom: 20px;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-content {
+      padding: 12px 18px;
+      border-radius: 18px;
+      display: inline-block;
+      max-width: 75%;
+      word-wrap: break-word;
+      line-height: 1.5;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      white-space: pre-wrap;
+    }
+
+    .user {
+      text-align: right;
+    }
+
+    .user .message-content {
+      background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .user .message-label {
+      color: #8B5CF6;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      margin-right: 5px;
+    }
+
+    .bot {
+      text-align: left;
+    }
+
+    .bot .message-content {
+      background: white;
+      color: #1f2937;
+      border: 1px solid #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+
+    .bot .message-label {
+      color: #6D28D9;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
       margin-left: 5px;
-      background: #007acc;
-      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Cursor nhấp nháy khi đang typing */
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #8B5CF6;
+      margin-left: 2px;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      49% {
+        opacity: 1;
+      }
+
+      50%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* TYPING INDICATOR */
+    .typing-indicator {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .typing-indicator .message-content {
+      background: white;
+      border: 1px solid #e5e7eb;
+      padding: 16px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #8B5CF6;
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typing {
+
+      0%,
+      60%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.7;
+      }
+
+      30% {
+        transform: translateY(-10px);
+        opacity: 1;
+      }
+    }
+
+    .input-area {
+      padding: 20px 25px;
+      background: white;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 12px;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    #user-input {
+      flex: 1;
+      padding: 14px 20px;
+      border: 2px solid #e5e7eb;
+      border-radius: 25px;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s ease;
+      background: #f9fafb;
+    }
+
+    #user-input:focus {
+      border-color: #8B5CF6;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    #send-btn {
+      padding: 14px 30px;
+      background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    #send-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+    }
+
+    #send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: #6b7280;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .chat-container {
+        height: 100vh;
+        max-height: none;
+        border-radius: 0;
+      }
+
+      .message-content {
+        max-width: 85%;
+      }
+
+      .chat-header h1 {
+        font-size: 24px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <h1>💬 Sero Chatbot</h1>
-  <div id="chat-box"></div>
-  <div id="input-box">
-    <input id="prompt" type="text" placeholder="Nhập tin nhắn..." />
-    <button onclick="sendMessage()">Gửi</button>
+  <div class="chat-container">
+    <div class="chat-header">
+      <h1>
+        <span>✨</span>
+        Sero AI Assistant
+      </h1>
+      <div class="status">
+        <span class="status-dot"></span>
+        <span>Đang hoạt động</span>
+      </div>
+    </div>
+
+    <div id="chat-box">
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <img
+            src="https://img.freepik.com/vector-mien-phi/graident-ai-robot-vectorart_78370-4114.jpg?semt=ais_hybrid&w=740&q=80"
+            alt="Robot" style="width: 100px; height: 100px;">
+        </div>
+        <h3>Xin chào! Tôi là Sero</h3>
+        <p>Hãy bắt đầu cuộc trò chuyện bằng cách gửi tin nhắn phía dưới</p>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Nhập tin nhắn của bạn..."
+        onkeypress="if(event.key==='Enter') sendMessage()" />
+      <button id="send-btn" onclick="sendMessage()">Gửi</button>
+    </div>
   </div>
 
   <script>
+    let isFirstMessage = true;
+
     async function sendMessage() {
-      const input = document.getElementById("prompt");
+      const input = document.getElementById("user-input");
       const chatBox = document.getElementById("chat-box");
+      const sendBtn = document.getElementById("send-btn");
       const userText = input.value.trim();
+
       if (!userText) return;
 
-      chatBox.innerHTML += `<div class="user"><b>Bạn:</b> ${userText}</div>`;
+      // Vô hiệu hóa nút gửi
+      sendBtn.disabled = true;
+      input.disabled = true;
+
+      // Xóa empty state nếu là tin nhắn đầu tiên
+      if (isFirstMessage) {
+        chatBox.innerHTML = '';
+        isFirstMessage = false;
+      }
+
+      // Hiển thị tin nhắn người dùng
+      chatBox.innerHTML += `
+        <div class="message user">
+          <div class="message-label">Bạn</div>
+          <div class="message-content">${escapeHtml(userText)}</div>
+        </div>
+      `;
+
       input.value = "";
+      chatBox.scrollTop = chatBox.scrollHeight;
 
-      const res = await fetch("http://127.0.0.1:5000/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: userText })
-      });
+      // Hiển thị typing indicator
+      const typingId = "typing-" + Date.now();
+      chatBox.innerHTML += `
+        <div class="typing-indicator" id="${typingId}">
+          <div class="message-label" style="color: #6D28D9; font-size: 12px; font-weight: 600; margin-bottom: 5px; margin-left: 5px;">
+            <span>🤖</span> Sero đang suy nghĩ...
+          </div>
+          <div class="message-content">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
 
-      const data = await res.json();
-      chatBox.innerHTML += `<div class="bot"><b>Sero:</b> ${data.reply}</div>`;
+      try {
+        // Gửi request đến backend
+        const response = await fetch("http://127.0.0.1:5000/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: userText })
+        });
+
+        const data = await response.json();
+
+        // Xóa typing indicator
+        document.getElementById(typingId).remove();
+
+        // 🔥 Tạo message container cho bot
+        const botMessageId = "bot-" + Date.now();
+        chatBox.innerHTML += `
+          <div class="message bot" id="${botMessageId}">
+            <div class="message-label">
+              <span>🤖</span> Sero
+            </div>
+            <div class="message-content"><span class="typing-cursor"></span></div>
+          </div>
+        `;
+
+        // 🔥 Hiệu ứng typing - chữ chạy từng ký tự
+        await typeWriter(botMessageId, data.reply);
+
+      } catch (error) {
+        // Xóa typing indicator
+        document.getElementById(typingId).remove();
+
+        chatBox.innerHTML += `
+          <div class="message bot">
+            <div class="message-label">
+              <span>⚠️</span> Lỗi
+            </div>
+            <div class="message-content">Không thể kết nối với server. Vui lòng thử lại sau.</div>
+          </div>
+        `;
+      }
+
+      // Kích hoạt lại nút gửi
+      sendBtn.disabled = false;
+      input.disabled = false;
+      input.focus();
+
       chatBox.scrollTop = chatBox.scrollHeight;
     }
+
+    // 🔥 Hàm tạo hiệu ứng typing (chữ chạy từng ký tự)
+    async function typeWriter(messageId, text, speed = 15) {
+      const messageEl = document.getElementById(messageId);
+      const contentEl = messageEl.querySelector('.message-content');
+      const chatBox = document.getElementById("chat-box");
+
+      contentEl.innerHTML = '<span class="typing-cursor"></span>';
+
+      for (let i = 0; i < text.length; i++) {
+        // Thêm từng ký tự
+        const currentText = text.substring(0, i + 1);
+        contentEl.innerHTML = escapeHtml(currentText) + '<span class="typing-cursor"></span>';
+
+        // Auto scroll khi typing
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // Tạo độ trễ
+        await new Promise(resolve => setTimeout(resolve, speed));
+      }
+
+      // Xóa cursor khi hoàn thành
+      contentEl.innerHTML = escapeHtml(text);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Hàm escape HTML để tránh XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML.replace(/\n/g, '<br>');
+    }
+
+    // Focus vào input khi tải trang
+    window.onload = function () {
+      document.getElementById("user-input").focus();
+    };
   </script>
 </body>
+
 </html>
